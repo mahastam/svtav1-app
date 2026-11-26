@@ -245,6 +245,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+
               <application
                   android:allowBackup="false"
                   android:label="SVT-AV1 Encoder"
@@ -502,10 +504,14 @@ jobs:
                   btnCancel.isEnabled = true
                   pbar.progress = 0
                   window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                  val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-                  val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "svtav1:encode")
-                  wl.acquire(6L * 60L * 60L * 1000L)
-                  wakeLock = wl
+                  try {
+                      val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                      val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "svtav1:encode")
+                      wl.acquire(6L * 60L * 60L * 1000L)
+                      wakeLock = wl
+                  } catch (e: Exception) {
+                      // wake lock is optional; the screen stays on anyway
+                  }
 
                   Thread { encode(uri, name, crf, preset, resIdx, abr, extra) }.start()
               }
@@ -633,7 +639,7 @@ jobs:
                       } else {
                           setStatus("انکود تمام شد ولی ذخیره در گالری شکست خورد.")
                       }
-                  } catch (e: Exception) {
+                  } catch (e: Throwable) {
                       setStatus("خطا: " + (e.message ?: e.toString()))
                   } finally {
                       process = null
