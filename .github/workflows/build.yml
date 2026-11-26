@@ -467,7 +467,7 @@ jobs:
                   runOnUiThread { tvStatus.text = s }
               }
 
-              private fun setProgress(p: Int) {
+              private fun showProgress(p: Int) {
                   runOnUiThread { pbar.progress = p }
               }
 
@@ -599,7 +599,7 @@ jobs:
                                   val us = line.substring(12).trim().toLongOrNull()
                                   if (us != null && us >= 0L && durMs > 0L) {
                                       val pr = ((us / 1000L) * 1000L / durMs).toInt().coerceIn(0, 1000)
-                                      setProgress(pr)
+                                      showProgress(pr)
                                       setStatus("در حال انکود: " + (pr / 10) + "%  " + speed)
                                   }
                               } else if (line.startsWith("speed=")) {
@@ -627,7 +627,7 @@ jobs:
                       val outName = base + "_AV1_crf" + crf + "_p" + preset + ".mp4"
                       val outSize = outFile.length()
                       val ok = saveToGallery(outFile, outName)
-                      setProgress(1000)
+                      showProgress(1000)
                       if (ok) {
                           setStatus("تمام شد ✅\nذخیره شد در Movies/SVT-AV1\n" + outName + "\n" + mb(inSize) + "  ←  " + mb(outSize))
                       } else {
